@@ -1,0 +1,112 @@
+{
+  "known_questions": [
+    {
+      "question": "How do I submit a timesheet?",
+      "category": "how-to",
+      "expected_source": "timesheet_user_guide.pdf or faq.md",
+      "expected_confidence_min": 0.6,
+      "keywords": [
+        "submit",
+        "timesheet"
+      ]
+    },
+    {
+      "question": "What are the timesheet approval rules?",
+      "category": "policy",
+      "expected_source": "timesheet_user_guide.pdf",
+      "expected_confidence_min": 0.5,
+      "keywords": [
+        "approval",
+        "rules"
+      ]
+    },
+    {
+      "question": "Can I edit a submitted timesheet?",
+      "category": "faq",
+      "expected_source": "faq.md",
+      "expected_confidence_min": 0.6,
+      "keywords": [
+        "edit",
+        "submitted"
+      ]
+    },
+    {
+      "question": "What is Earned Value Management?",
+      "category": "definition",
+      "expected_source": "itimegov_complete_guide.md",
+      "expected_confidence_min": 0.5,
+      "keywords": [
+        "Earned Value",
+        "EVM"
+      ]
+    }
+  ],
+  "unknown_questions": [
+    {
+      "question": "What's the weather today?",
+      "category": "out-of-scope",
+      "expected_confidence_max": 0.3,
+      "should_decline": true
+    },
+    {
+      "question": "Tell me a joke",
+      "category": "out-of-scope",
+      "expected_confidence_max": 0.2,
+      "should_decline": true
+    },
+    {
+      "question": "How do I cook pasta?",
+      "category": "out-of-scope",
+      "expected_confidence_max": 0.2,
+      "should_decline": true
+    }
+  ],
+  "edge_cases": [
+    {
+      "question": "",
+      "description": "Empty question",
+      "should_handle": true
+    },
+    {
+      "question": "a",
+      "description": "Single character",
+      "should_handle": true
+    },
+    {
+      "question": "How do I submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit submit a timesheet?",
+      "description": "Very long question",
+      "should_handle": true
+    },
+    {
+      "question": "How do I @#$%^&*() submit?",
+      "description": "Special characters",
+      "should_handle": true
+    }
+  ],
+  "performance_tests": [
+    {
+      "name": "single_query",
+      "queries": 1,
+      "target_latency": 3.0,
+      "concurrent_users": 1
+    },
+    {
+      "name": "burst_queries",
+      "queries": 10,
+      "target_latency": 3.0,
+      "concurrent_users": 1
+    },
+    {
+      "name": "concurrent_users_10",
+      "queries": 10,
+      "target_latency": 5.0,
+      "concurrent_users": 10
+    },
+    {
+      "name": "concurrent_users_50",
+      "queries": 50,
+      "target_latency": 5.0,
+      "concurrent_users": 50
+    }
+  ]
+}

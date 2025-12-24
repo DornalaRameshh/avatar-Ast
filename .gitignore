@@ -1,0 +1,103 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# ChromaDB
+data/chromadb/
+chroma.sqlite3
+
+# Memory Storage
+data/memory/
+
+# Logs
+logs/
+*.log
+audit.log
+
+# Documentation Build
+docs/_build/
+
+# Processed Files
+knowledge/processed/
+
+# Temporary Files
+*.tmp
+*.temp
+temp/
+
+# Docker
+docker-compose.override.yml
+
+# MacOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.backup
+
+# Sensitive Data
+secrets/
+credentials/
+*.key
+*.pem
+
+# Model Cache
+.cache/
+models/
+
+# Large Files
+*.pdf
+*.docx
+knowledge/pdfs/*.pdf
+!knowledge/pdfs/.gitkeep

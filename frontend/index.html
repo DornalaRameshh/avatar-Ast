@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar AI Assistant - Timesheet Helper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .avatar-section {
+                display: none;
+            }
+        }
+
+        .avatar-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .avatar-placeholder {
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            margin-bottom: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .avatar-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-status h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #4ade80;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-section {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.assistant {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            word-wrap: break-word;
+        }
+
+        .user .message-content {
+            background: #667eea;
+            color: white;
+        }
+
+        .assistant .message-content {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .message-meta {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            padding: 0 5px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-placeholder {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #999;
+            pointer-events: none;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: loading 1.4s infinite;
+        }
+
+        @keyframes loading {
+            0%, 80%, 100% { opacity: 0.3; }
+            40% { opacity: 1; }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3c3;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .confidence-badge.high {
+            background: #4ade80;
+        }
+
+        .confidence-badge.medium {
+            background: #facc15;
+            color: #333;
+        }
+
+        .confidence-badge.low {
+            background: #f87171;
+        }
+
+        .suggestions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .suggestions p {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-btn {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            border: 1px solid #667eea;
+            padding: 6px 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .api-status.connected {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .api-status.disconnected {
+            background: #fee;
+            color: #c33;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .session-id {
+            font-size: 11px;
+            color: #999;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status disconnected" id="apiStatus">
+        <span class="status-dot"></span>
+        <span>Connecting...</span>
+    </div>
+
+    <div class="container">
+        <!-- Avatar Section -->
+        <div class="avatar-section">
+            <div class="avatar-placeholder" id="avatarDisplay">🤖</div>
+            <div class="avatar-status">
+                <h3>Virtual Assistant</h3>
+                <p>
+                    <span class="status-indicator"></span>
+                    <span id="avatarStatusText">Ready to help</span>
+                </p>
+            </div>
+            <div style="color: rgba(255,255,255,0.8); font-size: 14px; text-align: center;">
+                <p>Powered by Avatar AI</p>
+                <p style="font-size: 12px; margin-top: 10px;">Version 1.0</p>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="header">
+                <h1>Timesheet Assistant</h1>
+                <p>Ask me anything about timesheets, policies, and workflows</p>
+            </div>
+
+            <div id="infoBox" class="info-box" style="display: none;"></div>
+
+            <div class="messages" id="messages">
+                <div class="message assistant">
+                    <div>
+                        <div class="message-content">
+                            👋 Hello! I'm your Timesheet Assistant. I can help you with questions about submitting timesheets, approval workflows, HR policies, and more. What would you like to know?
+                        </div>
+                        <div class="message-meta">Just now</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="questionInput" 
+                        placeholder="Ask your question..."
+                        autocomplete="off"
+                    >
+                </div>
+                <button id="sendBtn" onclick="askQuestion()">
+                    <span>Send</span>
+                </button>
+            </div>
+
+            <div class="session-id">
+                Session ID: <span id="sessionId">loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let sessionId = generateSessionId();
+        let isWaiting = false;
+
+        // Initialize
+        document.getElementById('sessionId').textContent = sessionId.substring(0, 12) + '...';
+        checkApiHealth();
+
+        // Generate unique session ID
+        function generateSessionId() {
+            return 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+        }
+
+        // Check API health
+        async function checkApiHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    updateApiStatus(true);
+                    console.log('✓ API is healthy');
+                } else {
+                    updateApiStatus(false);
+                }
+            } catch (error) {
+                updateApiStatus(false);
+                console.error('API Error:', error);
+            }
+        }
+
+        // Update API status indicator
+        function updateApiStatus(connected) {
+            const status = document.getElementById('apiStatus');
+            if (connected) {
+                status.classList.remove('disconnected');
+                status.classList.add('connected');
+                status.innerHTML = '<span class="status-dot"></span><span>Connected</span>';
+            } else {
+                status.classList.remove('connected');
+                status.classList.add('disconnected');
+                status.innerHTML = '<span class="status-dot"></span><span>Disconnected</span>';
+            }
+        }
+
+        // Ask question
+        async function askQuestion() {
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+
+            if (!question) return;
+            if (isWaiting) return;
+
+            // Add user message
+            addMessage(question, 'user');
+            input.value = '';
+            isWaiting = true;
+
+            // Update avatar status
+            document.getElementById('avatarStatusText').textContent = 'Thinking...';
+            document.getElementById('avatarDisplay').textContent = '🤔';
+
+            try {
+                // Call API
+                const response = await fetch(`${API_URL}/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        question: question,
+                        include_audio: false
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Add assistant response
+                addAssistantMessage(data);
+
+                // Update avatar
+                document.getElementById('avatarStatusText').textContent = 'Ready to help';
+                document.getElementById('avatarDisplay').textContent = '🤖';
+
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage(`⚠️ Error: ${error.message}. Please ensure the server is running on port 8000.`, 'error');
+                document.getElementById('avatarStatusText').textContent = 'Error occurred';
+                document.getElementById('avatarDisplay').textContent = '❌';
+            } finally {
+                isWaiting = false;
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, role) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = role === 'error' ? text : escapeHtml(text);
+
+            const metaDiv = document.createElement('div');
+            metaDiv.className = 'message-meta';
+            metaDiv.textContent = new Date().toLocaleTimeString();
+
+            if (role !== 'error') {
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(metaDiv);
+            } else {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                errorDiv.innerHTML = text;
+                messagesDiv.appendChild(errorDiv);
+                return;
+            }
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Add assistant message with metadata
+        function addAssistantMessage(data) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+
+            // Main answer
+            const answerP = document.createElement('p');
+            answerP.innerHTML = escapeHtml(data.answer);
+            contentDiv.appendChild(answerP);
+
+            // Confidence badge
+            if (data.confidence !== undefined) {
+                const confidence = data.confidence;
+                const badge = document.createElement('span');
+                badge.className = `confidence-badge ${getConfidenceClass(confidence)}`;
+                badge.textContent = `${(confidence * 100).toFixed(0)}% confident`;
+                contentDiv.appendChild(badge);
+            }
+
+            // Source
+            if (data.source) {
+                const sourceP = document.createElement('p');
+                sourceP.style.fontSize = '12px';
+                sourceP.style.color = '#666';
+                sourceP.style.marginTop = '10px';
+                sourceP.innerHTML = `<strong>Source:</strong> ${escapeHtml(data.source)}`;
+                contentDiv.appendChild(sourceP);
+            }
+
+            // Agent path
+            if (data.agent_path) {
+                const pathP = document.createElement('p');
+                pathP.style.fontSize = '11px';
+                pathP.style.color = '#999';
+                pathP.style.marginTop = '8px';
+                pathP.innerHTML = `<strong>Path:</strong> ${escapeHtml(data.agent_path.join(' → '))}`;
+                contentDiv.appendChild(pathP);
+            }
+
+            const metaDiv = document.createElement('div');
+            metaDiv.className = 'message-meta';
+            metaDiv.textContent = new Date().toLocaleTimeString();
+
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(metaDiv);
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function getConfidenceClass(confidence) {
+            if (confidence > 0.7) return 'high';
+            if (confidence > 0.4) return 'medium';
+            return 'low';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Allow Enter key to send
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !isWaiting) {
+                askQuestion();
+            }
+        });
+
+        // Check API health periodically
+        setInterval(checkApiHealth, 5000);
+
+        // Sample questions for quick testing
+        const sampleQuestions = [
+            "How do I submit a timesheet?",
+            "What are the timesheet approval rules?",
+            "Can I edit a submitted timesheet?",
+            "What is the overtime policy?"
+        ];
+
+        // Show suggestions
+        function showSuggestions() {
+            const infoBox = document.getElementById('infoBox');
+            if (document.getElementById('messages').children.length <= 1) {
+                infoBox.style.display = 'block';
+                infoBox.innerHTML = '<strong>Try asking:</strong><br>' + 
+                    sampleQuestions.map(q => `<button class="suggestion-btn" onclick="setSuggestion('${q}')">${q}</button>`).join('');
+            }
+        }
+
+        function setSuggestion(question) {
+            document.getElementById('questionInput').value = question;
+            askQuestion();
+        }
+
+        showSuggestions();
+    </script>
+</body>
+</html>
